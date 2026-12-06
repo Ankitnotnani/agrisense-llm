@@ -44,3 +44,13 @@ tier struggles, keep the backend local with Ollama for the demo.
 - M2/M4 (fine-tuned) still need the trained adapter from the Colab notebook and a
   GPU machine (`MODEL_PROVIDER=hf`, `HF_ADAPTER_PATH=...`); they stay disabled
   otherwise.
+
+## RAG on free tier: ONNX embeddings (no torch)
+
+The backend embeds queries with the ONNX build of all-MiniLM-L6-v2 via
+`fastembed`, not PyTorch/sentence-transformers. Reason: sentence-transformers
+pulls the full torch + CUDA wheels (~2.5 GB) and OOM-kills Render's free 512 MB
+instance on the first RAG query. The ONNX vectors are identical (verified
+against the prebuilt index), so retrieval quality is unchanged. First request
+after a cold start also downloads the ~90 MB ONNX model once - expect the first
+M1/M3 answer after idle to take up to ~1-2 minutes; later answers are fast.

@@ -17,7 +17,7 @@ def _load(index_dir: str):
     if _INDEX is not None:
         return
     import faiss
-    from sentence_transformers import SentenceTransformer
+    from fastembed import TextEmbedding
 
     index_path = os.path.join(index_dir, "kb.index")
     meta_path = os.path.join(index_dir, "kb_meta.json")
@@ -28,13 +28,15 @@ def _load(index_dir: str):
     _INDEX = faiss.read_index(index_path)
     with open(meta_path, "r", encoding="utf-8") as f:
         _META = json.load(f)
-    _MODEL = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+    # ONNX (fastembed) build of the same all-MiniLM-L6-v2 model - no torch,
+    # small RAM footprint, vectors match the prebuilt index.
+    _MODEL = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
 
 
 def retrieve(query: str, index_dir: str, top_k: int = 4) -> List[EvidenceItem]:
     _load(index_dir)
-    q = _MODEL.encode([query], normalize_embeddings=True)
-    scores, idxs = _INDEX.search(np.asarray(q, dtype="float32"), top_k)
+    q = list(_MODEL.embed([query]))[0]
+    scores, idxs = _INDEX.search(np.asarray(q, dtype="float32").reshape(1, -1), top_k)
     items: List[EvidenceItem] = []
     for score, i in zip(scores[0], idxs[0]):
         if i < 0 or i >= len(_META):
