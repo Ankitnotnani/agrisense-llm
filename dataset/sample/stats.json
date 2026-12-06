@@ -1,0 +1,27 @@
+{
+  "seed": 7,
+  "target_records": 2000,
+  "generated_records": 2000,
+  "duplicates_removed": 0,
+  "note": "Derived synthetic instruction data for format and domain adaptation; NOT individually expert-validated. Use a separate expert-validated set for final evaluation.",
+  "splits": {
+    "train": 1600,
+    "val": 200,
+    "test": 200
+  },
+  "files": {
+    "full": "dataset/sample/agrisense_instructions.jsonl",
+    "train": "dataset/sample/train.jsonl",
+    "val": "dataset/sample/val.jsonl",
+    "test": "dataset/sample/test.jsonl"
+  },
+  "coverage": {
+    "crops": 25,
+    "states": 20,
+    "soil_types": 10,
+    "growth_stages": 10,
+    "weather_conditions": 5,
+    "irrigation_types": 5,
+    "intents": 10
+  }
+}

@@ -1,0 +1,21 @@
+crop,state,soil_type,growth_stage,weather,irrigation,question,expected_topics
+rice,Uttarakhand,loamy,vegetative,heavy rainfall,rainfed,My rice crop is in vegetative stage and we received heavy rainfall. What should I do?,drainage;avoid irrigation;waterlogging
+wheat,Punjab,alluvial,crown root initiation,dry spell,limited irrigation,When should I give the first irrigation to my wheat?,crown root initiation;critical stage;soil moisture
+cotton,Maharashtra,black,flowering,normal rainfall,adequate irrigation,I see bollworm damage on my cotton. What should I do?,scout;economic threshold;IPM;pheromone trap
+tomato,Karnataka,red,flowering,high temperature,drip irrigation,Leaves of my tomato are curling and flowers are dropping in the heat. What should I do?,heat stress;mulch;evening irrigation
+mustard,Rajasthan,sandy loam,flowering,low temperature / frost risk,rainfed,Frost is expected tonight. How do I protect my mustard crop?,light irrigation;frost protection;smoke
+chickpea,Madhya Pradesh,black,flowering,dry spell,rainfed,Should I irrigate my chickpea during flowering?,light irrigation;avoid over-irrigation;flowering critical
+rice,West Bengal,clayey,tillering,normal rainfall,adequate irrigation,There are dead hearts in my paddy tillers. What could it be?,stem borer;scout;IPM
+potato,Uttar Pradesh,alluvial,vegetative,normal rainfall,adequate irrigation,What should I check before applying fertilizer to my potato crop?,soil test;Soil Health Card;balanced NPK
+maize,Bihar,sandy loam,sowing,normal rainfall,rainfed,Is it the right time to sow maize in Bihar and what seed should I use?,sowing window;certified seed;recommended variety
+banana,Tamil Nadu,loamy,vegetative,heavy rainfall,adequate irrigation,How do I protect my banana plantation from expected heavy rain and wind?,drainage;propping;support
+onion,Maharashtra,loamy,maturity,normal rainfall,limited irrigation,When should I harvest my onion and how do I store it?,maturity sign;curing;dry storage
+pigeon pea,Karnataka,red,flowering,dry spell,rainfed,My pigeon pea flowers are dropping in the dry weather. What should I do?,light irrigation at flowering;mulch;moisture conservation
+soybean,Madhya Pradesh,black,seedling,heavy rainfall,rainfed,My soybean field is waterlogged after heavy rain. What should I do?,drain;avoid waterlogging;24 hours
+sugarcane,Uttar Pradesh,loamy,vegetative,normal rainfall,adequate irrigation,How should I plan nutrients for sugarcane on my field?,soil test;split nitrogen;balanced fertilization
+groundnut,Gujarat,sandy,flowering,normal rainfall,limited irrigation,What care does my groundnut need at flowering?,gypsum;well-drained;pegging
+mango,Uttar Pradesh,loamy,flowering,high temperature,limited irrigation,How do I manage mango flowering during hot dry winds?,irrigation;mulch;stress management
+cabbage,Himachal Pradesh,silt loam,vegetative,normal rainfall,adequate irrigation,There are caterpillars eating my cabbage leaves. What is the safe way to manage them?,hand picking;IPM;label only
+rice,Punjab,alluvial,grain filling,normal rainfall,adequate irrigation,When should I drain my paddy field before harvest?,drain 7-10 days before harvest;maturity
+wheat,Haryana,loamy,sowing,normal rainfall,adequate irrigation,Which wheat variety should I choose for late sowing?,short-duration variety;state university recommendation
+tomato,Andhra Pradesh,red,fruit/pod setting,normal rainfall,drip irrigation,What safety precautions should I follow while spraying on tomato?,PPE;label;wind;avoid heat
