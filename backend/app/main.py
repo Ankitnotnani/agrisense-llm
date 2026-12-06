@@ -3,8 +3,12 @@
 Run from backend/:
     uvicorn app.main:app --host 0.0.0.0 --port 8000
 """
+import logging
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
+logger = logging.getLogger("agrisense")
 
 from . import config
 from .context import missing_fields, render_context
@@ -43,6 +47,21 @@ def health():
     )
 
 
+@app.get("/health/deep")
+def health_deep():
+    """Live check of the RAG stack (index + embedding model). For debugging."""
+    out = {"provider": config.MODEL_PROVIDER, "rag_index_dir": config.RAG_INDEX_DIR,
+           "rag_ok": False, "hits": 0, "error": None}
+    try:
+        from .rag import retrieve
+        items = retrieve("soil health", config.RAG_INDEX_DIR, 1)
+        out["rag_ok"] = bool(items)
+        out["hits"] = len(items)
+    except Exception as e:
+        out["error"] = f"{type(e).__name__}: {e}"
+    return out
+
+
 @app.post("/advisory", response_model=AdvisoryResponse)
 def advisory(req: AdvisoryRequest):
     from .rag import retrieve  # deferred so non-RAG configs don't need the index
@@ -55,10 +74,22 @@ def advisory(req: AdvisoryRequest):
             evidence = retrieve(q, config.RAG_INDEX_DIR, config.RAG_TOP_K)
         except FileNotFoundError as e:
             raise HTTPException(status_code=503, detail=str(e))
+        except Exception:
+            # e.g. embedding model download or ONNX runtime issue on the host:
+            # keep the API alive (prompt honestly says "No evidence retrieved")
+            # and log the traceback for Render logs.
+            logger.exception("RAG retrieve failed; continuing without evidence")
+            evidence = []
 
     prompt = build_prompt(render_context(req.context), req.question, evidence,
                           language=req.language)
-    raw = provider().generate(prompt)
+    try:
+        raw = provider().generate(prompt)
+    except Exception:
+        # provider/network/auth failure: never 500 the demo - log for Render
+        # logs and fall through to the honest structured fallback below.
+        logger.exception("Provider generate failed")
+        raw = None
     parsed = parse_model_output(raw)
 
     fallback_used = False
@@ -87,14 +118,23 @@ def advisory(req: AdvisoryRequest):
         cleaned[k] = txt
 
     finetuned = bool(config.HF_ADAPTER_PATH)
-    if not finetuned and not rag_on:
-        label = "M1 - Base Llama (no RAG)"
-    elif finetuned and not rag_on:
-        label = "M2 - Fine-tuned Llama (no RAG)"
-    elif not finetuned and rag_on:
-        label = "M3 - Base Llama + RAG"
+    # Honest label: name the actual serving model, not a fixed one.
+    if config.MODEL_PROVIDER == "groq":
+        base_name = f"Groq hosted {config.GROQ_MODEL}"
+    elif config.MODEL_PROVIDER == "mock":
+        base_name = "Mock (offline test)"
+    elif config.MODEL_PROVIDER == "hf":
+        base_name = config.HF_MODEL_ID
     else:
-        label = "M4 - Fine-tuned Llama + RAG"
+        base_name = f"Ollama {config.OLLAMA_MODEL}"
+    if not finetuned and not rag_on:
+        label = f"M1 - {base_name} (no RAG)"
+    elif finetuned and not rag_on:
+        label = f"M2 - Fine-tuned {base_name} (no RAG)"
+    elif not finetuned and rag_on:
+        label = f"M3 - {base_name} + RAG"
+    else:
+        label = f"M4 - Fine-tuned {base_name} + RAG"
 
     return AdvisoryResponse(
         recommendation=cleaned["recommendation"],
